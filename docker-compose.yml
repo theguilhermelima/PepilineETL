@@ -1,9 +1,0 @@
-services:
-  app:
-    build: .
-    container_name: youtube_weather_app
-    restart: unless-stopped
-    environment:
-      DATABASE_URL: "postgresql://oslom:admin@host.docker.internal:5432/youtube_weather_data"
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
