@@ -1,16 +1,16 @@
 import pandas as pd
-import pathlib as Path
+from pathlib import Path
 import json
 
 import logging
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 
 # '../data/weather_data.json'
-path_name = Path(__file__).parent.parent / 'data' / 'weater_data.json'
+path_name = Path(__file__).resolve().parent.parent / 'data' / 'weather_data.json'
 
 columns_names_to_drop = ['weather' , 'weather_icon', 'sys.type']
 
-columns_to_normalize_datetime = ['datetime' , 'suprise' , 'sunset']
+columns_to_normalize_datetime = ['datetime' , 'sunrise' , 'sunset']
 
 columns_names_to_rename = {
         "base": "base",
@@ -51,14 +51,13 @@ def create_dataframe(path_name: str) -> pd.DataFrame:
         # indica erro quando o arquivo nao for encontrado
         raise FileNotFoundError(f"Arquivo nao encontrado: {path}")
 
-        with open(path) as f:
-            data = json.load(f)
+    with open(path) as f:
+        data = json.load(f)
 
         
-        df = pd.json_normalize(data)
-        logging.info(f"\n DataFrame criado com {len(df)} linha(s)")
-        return df
-
+    df = pd.json_normalize(data)
+    logging.info(f"\n DataFrame criado com {len(df)} linha(s)")
+    return df
 
 def normalize_weather_columns(df: pd.DataFrame) -> pd.DataFrame:
     # passa por cada linha da coluna e pega apens o primeiro item
@@ -77,13 +76,13 @@ def normalize_weather_columns(df: pd.DataFrame) -> pd.DataFrame:
 
 def drop_columns(df: pd.DataFrame, columns_names:list[str]) -> pd.DataFrame:
     logging.info(f"\n Removendo Colunas: {columns_names}")
-    df.drop(columns=columns_names)
+    df = df.drop(columns=columns_names)
     logging.info(f"\n Colunas Removidas - {df.columns} colunas restantes")
     return df
 
 def rename_columns(df: pd.DataFrame, columns_names:dict[str, str]) -> pd.DataFrame:
     logging.info(f"\n Renomeando {len(columns_names)} colunas...")
-    df = df.remane(columns=columns_names)
+    df = df.rename(columns=columns_names)
     logging.info("\n Colunas renomeadas")
     return df
 
@@ -95,7 +94,7 @@ def normalize_datetime_columns(df: pd.DataFrame, columns_names:list[str]) -> pd.
     logging.info("Colunas convertidas para datetime \n")
     return df
 
-def data_transformation():
+def data_transformations():
     print("\n Iniciando transformacoes")
     df = create_dataframe(path_name)
     df = normalize_weather_columns(df)
